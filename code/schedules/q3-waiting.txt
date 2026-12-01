@@ -1,0 +1,22 @@
+# Order of execution for the Q3 example of the slides. Use with:
+#   go run . -ids 12,7,3,15,4,13,11,6 -init all -schedule schedules/q3-waiting.txt
+#
+# One number = "this node runs next"; it handles its oldest pending message.
+# The order lets 15 race ahead, so its attacks reach nodes that are still
+# behind and have to wait there (rule 2).
+
+15   # wakes up, attacks 3
+3    # wakes up, attacks 15
+15   # beats 3: Duellist(1), attacks 7 across dimension 2
+12   # wakes up, attacks 7
+7    # wakes up, attacks 12
+7    # receives the level-1 attack of 15 while still Duellist(0): it WAITS
+7    # loses to 12: Second(0), and only now forwards the attack of 15 to 12
+12   # beats 7: Duellist(1), attacks 3 across dimension 2
+12   # receives the forwarded attack of 15 and loses: Second(1), path <1,2>
+3    # learns that it lost to 15: Second(0)
+3    # forwards the attack of 12 to 15
+15   # beats 12: Duellist(2), attacks 6 across dimension 3
+6    # wakes up, attacks 11
+6    # receives the level-2 attack of 15 while still Duellist(0): it WAITS
+# from here on the order is random (seed)
